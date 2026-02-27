@@ -1,5 +1,5 @@
 ﻿using System.Text;
-using System.Security.Claims;  // ADD THIS - Required for ClaimTypes
+using System.Security.Claims;  
 using LeaveManagement.API.Middleware;
 using LeaveManagement.Application.DTOs.Requests.Auth;
 using LeaveManagement.Application.DTOs.Requests.Leave;
@@ -25,37 +25,37 @@ namespace LeaveManagement.API.Extensions
     {
         public static IServiceCollection AddApplicationServices(this IServiceCollection services, IConfiguration configuration)
         {
-            // Database
+            
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"),
                     sqlOptions => sqlOptions.MigrationsAssembly("LeaveManagement.Infrastructure")));
 
-            // Memory Cache
+           
             services.AddMemoryCache();
             services.AddScoped<ICacheService, MemoryCacheService>();
 
-            // Repositories
+            
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ILeaveRepository, LeaveRepository>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-            // Security
+           
             services.AddScoped<IPasswordHasher, PasswordHasher>();
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
             services.AddScoped<IEncryptionHelper, EncryptionHelper>();
             services.AddScoped<IConnectionStringEncryptor, ConnectionStringEncryptor>();
 
-            // Application Services
+            
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<ILeaveService, LeaveService>();
 
-            // Validators - Register with adapter pattern to avoid interface conflicts
+            
             services.AddScoped<FluentValidation.IValidator<LoginRequest>, LoginRequestValidator>();
             services.AddScoped<FluentValidation.IValidator<RegisterRequest>, RegisterRequestValidator>();
             services.AddScoped<FluentValidation.IValidator<ApplyLeaveRequest>, ApplyLeaveRequestValidator>();
             services.AddScoped<FluentValidation.IValidator<ChangePasswordRequest>, ChangePasswordRequestValidator>();
 
-            // Register your custom IValidator interface using the adapter
+            
             services.AddScoped<IValidator<LoginRequest>>(sp =>
                 new FluentValidationAdapter<LoginRequest>(
                     sp.GetRequiredService<FluentValidation.IValidator<LoginRequest>>()
@@ -89,7 +89,7 @@ namespace LeaveManagement.API.Extensions
             .AddJwtBearer(options =>
             {
                 options.SaveToken = true;
-                options.RequireHttpsMetadata = false; // Set to true in production
+                options.RequireHttpsMetadata = false; 
 
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
@@ -101,8 +101,8 @@ namespace LeaveManagement.API.Extensions
                     ValidAudience = configuration["Jwt:Audience"],
                     IssuerSigningKey = new SymmetricSecurityKey(key),
                     ClockSkew = TimeSpan.Zero,
-                    RoleClaimType = ClaimTypes.Role,           // Now works with System.Security.Claims
-                    NameClaimType = ClaimTypes.NameIdentifier   // Now works with System.Security.Claims
+                    RoleClaimType = ClaimTypes.Role,           
+                    NameClaimType = ClaimTypes.NameIdentifier   
                 };
 
                 options.Events = new JwtBearerEvents
@@ -152,13 +152,23 @@ namespace LeaveManagement.API.Extensions
                     }
                 });
 
+                //c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                //{
+                //    Description = "JWT Authorization header using the Bearer scheme. Enter 'Bearer' [space] and then your token",
+                //    Name = "Authorization",
+                //    In = ParameterLocation.Header,
+                //    Type = SecuritySchemeType.Http,
+                //    BearerFormat = "JWT",
+                //    Scheme = "Bearer"
+                //});
                 c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
-                    Description = "JWT Authorization header using the Bearer scheme. Enter 'Bearer' [space] and then your token",
                     Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
                     In = ParameterLocation.Header,
-                    Type = SecuritySchemeType.ApiKey,
-                    Scheme = "Bearer"
+                    Description = "Enter only your JWT token below "
                 });
 
                 c.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -176,7 +186,7 @@ namespace LeaveManagement.API.Extensions
                     }
                 });
 
-                // Include XML comments
+                
                 var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
                 var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
                 if (File.Exists(xmlPath))

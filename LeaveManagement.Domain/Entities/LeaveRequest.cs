@@ -19,7 +19,7 @@ namespace LeaveManagement.Domain.Entities
         public int? ApprovedBy { get; set; }
         public DateTime? ApprovedAt { get; set; }
 
-        // Navigation properties
+        
         public virtual User? Employee { get; set; }
         public virtual User? Approver { get; set; }
 

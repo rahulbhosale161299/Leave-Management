@@ -47,13 +47,13 @@ namespace LeaveManagement.Infrastructure.Caching
                 }
                 else
                 {
-                    // Default expiry of 10 minutes
+                    
                     cacheEntryOptions.SetAbsoluteExpiration(TimeSpan.FromMinutes(10));
                 }
 
                 _cache.Set(key, value, cacheEntryOptions);
 
-                // Track cache key for pattern removal
+               
                 lock (CacheKeys)
                 {
                     CacheKeys.Add(key);

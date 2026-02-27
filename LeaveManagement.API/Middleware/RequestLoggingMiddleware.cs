@@ -15,10 +15,10 @@ namespace LeaveManagement.API.Middleware
         {
             var stopwatch = Stopwatch.StartNew();
 
-            // Log request
+           
             await LogRequest(context);
 
-            // Capture response
+           
             var originalBodyStream = context.Response.Body;
             using var responseBody = new MemoryStream();
             context.Response.Body = responseBody;
@@ -27,10 +27,10 @@ namespace LeaveManagement.API.Middleware
             {
                 await next(context);
 
-                // Log response
+               
                 await LogResponse(context, stopwatch);
 
-                // Copy response back to original stream
+                
                 await responseBody.CopyToAsync(originalBodyStream);
             }
             finally

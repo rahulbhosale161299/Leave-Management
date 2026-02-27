@@ -15,7 +15,7 @@ namespace LeaveManagement.API
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Configure Serilog
+            
             builder.Host.UseSerilog((context, config) =>
             {
                 config.ReadFrom.Configuration(context.Configuration)
@@ -36,7 +36,7 @@ namespace LeaveManagement.API
                           retainedFileCountLimit: 30);
             });
 
-            // Add services
+            
             builder.Services.AddControllers(options =>
             {
                 options.Filters.Add<ValidateModelAttribute>();
@@ -51,31 +51,31 @@ namespace LeaveManagement.API
 
             var app = builder.Build();
 
-            // Create Logs directory
+           
             var logsDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Logs");
             if (!Directory.Exists(logsDirectory))
             {
                 Directory.CreateDirectory(logsDirectory);
             }
 
-            // Configure pipeline
+            
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI(c =>
                 {
                     c.SwaggerEndpoint("/swagger/v1/swagger.json", "Leave Management API V1");
-                    c.RoutePrefix = "swagger"; // CHANGED: from string.Empty to "swagger"
+                    c.RoutePrefix = "swagger"; 
                 });
 
-                // Log the correct URL
+                
                 Log.Information("Swagger UI available at: https://localhost:7281/swagger");
             }
 
             app.UseHttpsRedirection();
             app.UseCors("AllowAll");
 
-            // Custom middleware
+           
             app.UseSecurityHeaders();
             app.UseRequestLogging();
             app.UseExceptionMiddleware();
@@ -86,7 +86,7 @@ namespace LeaveManagement.API
 
             app.MapControllers();
 
-            // Seed database
+           
             using (var scope = app.Services.CreateScope())
             {
                 var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -94,7 +94,7 @@ namespace LeaveManagement.API
 
                 await dbContext.Database.EnsureCreatedAsync();
 
-                // Seed admin user if not exists
+               
                 if (!await dbContext.Users.AnyAsync())
                 {
                     var adminUser = new User
@@ -110,7 +110,7 @@ namespace LeaveManagement.API
 
                     dbContext.Users.Add(adminUser);
 
-                    // Seed a sample employee
+                    
                     var employeeUser = new User
                     {
                         Email = "employee@clover.com",
@@ -132,7 +132,7 @@ namespace LeaveManagement.API
 
             Log.Information("Application started successfully");
 
-            // Log all listening URLs
+           
             foreach (var url in app.Urls)
             {
                 Log.Information("Now listening on: {Url}", url);

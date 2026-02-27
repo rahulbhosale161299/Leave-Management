@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 
-// Application Layer Usings
+
 using LeaveManagement.Application.DTOs.Common;
 using LeaveManagement.Application.DTOs.Common.Interface;
 using LeaveManagement.Application.DTOs.Requests.Leave;
@@ -14,28 +14,18 @@ using LeaveManagement.Application.Exceptions;
 using LeaveManagement.Application.Services.Interface;
 using LeaveManagement.Application.Validators.Interface;
 
-// Domain Layer Usings
+
 using LeaveManagement.Domain.Entities;
 using LeaveManagement.Domain.Enums;
 
-// Shared Layer Usings
+
 using LeaveManagement.Shared.Constants;
 using LeaveManagement.Shared.Helpers;
 
-// Infrastructure Layer Usings (Interfaces only)
-using LeaveManagement.Infrastructure.Data.Interfaces;  // For IUnitOfWork
-using LeaveManagement.Infrastructure.Caching;          // For ICacheService
-using LeaveManagement.Application.DTOs.Common;
-using LeaveManagement.Application.DTOs.Common.Interface;
-using LeaveManagement.Application.DTOs.Requests.Leave;
-using LeaveManagement.Application.DTOs.Requests.Leave.Interface;
-using LeaveManagement.Application.DTOs.Responses;
-using LeaveManagement.Application.DTOs.Responses.Interface;
-using LeaveManagement.Application.Validators.Interface;
-using LeaveManagement.Domain.Entities;
-using LeaveManagement.Domain.Enums;
-using LeaveManagement.Shared.Constants;
-using LeaveManagement.Shared.Helpers;
+
+using LeaveManagement.Infrastructure.Data.Interfaces;  
+using LeaveManagement.Infrastructure.Caching;          
+
 
 namespace LeaveManagement.Application.Services
 {
@@ -62,7 +52,7 @@ namespace LeaveManagement.Application.Services
         {
             Guard.AgainstZeroOrNegative(userId, nameof(userId));
 
-            // Validate request
+            
             var validationResult = await _applyLeaveValidator.ValidateAsync((ApplyLeaveRequest)request);
             if (!validationResult.IsValid)
             {
@@ -71,21 +61,21 @@ namespace LeaveManagement.Application.Services
 
             _logger.LogInformation("Applying leave for user {UserId}", userId);
 
-            // Check for overlapping leaves
+            
             var hasOverlap = await HasOverlappingLeaveAsync(userId, request.StartDate, request.EndDate);
             if (hasOverlap)
             {
                 throw new ConflictException(ErrorMessages.OverlappingLeave);
             }
 
-            // Get user to verify existence
+           
             var user = await _unitOfWork.Users.GetByIdAsync(userId);
             if (user == null)
             {
                 throw new NotFoundException(ErrorMessages.UserNotFound);
             }
 
-            // Create leave request
+            
             var leave = new LeaveRequest
             {
                 EmployeeId = userId,
@@ -100,7 +90,7 @@ namespace LeaveManagement.Application.Services
             _unitOfWork.Leaves.Add(leave);
             await _unitOfWork.SaveChangesAsync();
 
-            // Clear cache by pattern
+            
             await _cache.RemoveByPatternAsync($"leaves_user_{userId}.*");
             await _cache.RemoveByPatternAsync("all_leaves.*");
             await _cache.RemoveAsync(AppConstants.CacheKeys.PendingLeaveCount);
@@ -122,7 +112,7 @@ namespace LeaveManagement.Application.Services
 
                 var query = leaves.AsQueryable();
 
-                // Apply search
+              
                 if (!string.IsNullOrWhiteSpace(request.SearchTerm))
                 {
                     var searchTerm = request.SearchTerm.ToLower();
@@ -132,7 +122,7 @@ namespace LeaveManagement.Application.Services
                         l.Status.ToString().ToLower().Contains(searchTerm));
                 }
 
-                // Apply sorting
+               
                 query = (request.SortBy?.ToLower(), request.SortAscending) switch
                 {
                     ("startdate", true) => query.OrderBy(l => l.StartDate),
@@ -172,7 +162,7 @@ namespace LeaveManagement.Application.Services
 
                 var query = leaves.AsQueryable();
 
-                // Apply search
+                
                 if (!string.IsNullOrWhiteSpace(request.SearchTerm))
                 {
                     var searchTerm = request.SearchTerm.ToLower();
@@ -183,7 +173,7 @@ namespace LeaveManagement.Application.Services
                         l.Status.ToString().ToLower().Contains(searchTerm));
                 }
 
-                // Apply sorting
+                
                 query = (request.SortBy?.ToLower(), request.SortAscending) switch
                 {
                     ("employee", true) => query.OrderBy(l => l.Employee!.FullName),
@@ -255,7 +245,7 @@ namespace LeaveManagement.Application.Services
 
             await _unitOfWork.SaveChangesAsync();
 
-            // Clear cache
+            
             await _cache.RemoveAsync(AppConstants.CacheKeys.LeaveById(leaveId));
             await _cache.RemoveByPatternAsync($"leaves_user_{leave.EmployeeId}.*");
             await _cache.RemoveByPatternAsync("all_leaves.*");
@@ -293,7 +283,7 @@ namespace LeaveManagement.Application.Services
 
             await _unitOfWork.SaveChangesAsync();
 
-            // Clear cache
+            
             await _cache.RemoveAsync(AppConstants.CacheKeys.LeaveById(leaveId));
             await _cache.RemoveByPatternAsync($"leaves_user_{leave.EmployeeId}.*");
             await _cache.RemoveByPatternAsync("all_leaves.*");
@@ -315,13 +305,13 @@ namespace LeaveManagement.Application.Services
                 throw new NotFoundException(ErrorMessages.LeaveNotFound);
             }
 
-            // Only the employee who created the leave can cancel it
+           
             if (leave.EmployeeId != userId)
             {
                 throw new ForbiddenException(ErrorMessages.Unauthorized);
             }
 
-            // Can only cancel pending leaves
+           
             if (leave.Status != LeaveStatus.Pending)
             {
                 throw new BadRequestException(ErrorMessages.CannotCancelLeave);
@@ -332,7 +322,7 @@ namespace LeaveManagement.Application.Services
 
             await _unitOfWork.SaveChangesAsync();
 
-            // Clear cache
+           
             await _cache.RemoveAsync(AppConstants.CacheKeys.LeaveById(leaveId));
             await _cache.RemoveByPatternAsync($"leaves_user_{userId}.*");
             await _cache.RemoveAsync(AppConstants.CacheKeys.PendingLeaveCount);

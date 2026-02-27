@@ -25,16 +25,9 @@ namespace LeaveManagement.API.Controllers
             _logger = logger;
         }
 
-        /// <summary>
-        /// Applies for a new leave
-        /// </summary>
-        /// <param name="request">Leave application details</param>
-        /// <returns>Created leave request</returns>
-        /// <response code="200">Returns the created leave</response>
-        /// <response code="400">If request is invalid</response>
-        /// <response code="401">If user is not authenticated</response>
+        
         /// <response code="409">If leave overlaps with existing leave</response>
-        /// <response code="422">If validation fails</response>
+       
         [HttpPost("apply-leave")]
         [ProducesResponseType(typeof(ApiResponse<ILeaveResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
@@ -48,13 +41,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse<ILeaveResponse>.SuccessResult(result, "Leave applied successfully"));
         }
 
-        /// <summary>
-        /// Gets all leaves for the current user
-        /// </summary>
-        /// <param name="request">Pagination and filtering parameters</param>
-        /// <returns>Paginated list of leaves</returns>
-        /// <response code="200">Returns the list of leaves</response>
-        /// <response code="401">If user is not authenticated</response>
+        
         [HttpGet("my-leaves")]
         [ProducesResponseType(typeof(ApiResponse<IPagedResponse<ILeaveResponse>>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
@@ -65,15 +52,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse<IPagedResponse<ILeaveResponse>>.SuccessResult(result));
         }
 
-        /// <summary>
-        /// Gets a specific leave by ID
-        /// </summary>
-        /// <param name="id">Leave ID</param>
-        /// <returns>Leave details</returns>
-        /// <response code="200">Returns the leave</response>
-        /// <response code="401">If user is not authenticated</response>
-        /// <response code="403">If user doesn't have access to this leave</response>
-        /// <response code="404">If leave not found</response>
+        
         [HttpGet("leaves/{id}")]
         [ProducesResponseType(typeof(ApiResponse<ILeaveResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
@@ -93,16 +72,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse<ILeaveResponse>.SuccessResult(result));
         }
 
-        /// <summary>
-        /// Cancels a pending leave request
-        /// </summary>
-        /// <param name="id">Leave ID</param>
-        /// <returns>Success message</returns>
-        /// <response code="200">If leave cancelled successfully</response>
-        /// <response code="400">If leave cannot be cancelled</response>
-        /// <response code="401">If user is not authenticated</response>
-        /// <response code="403">If user doesn't have permission</response>
-        /// <response code="404">If leave not found</response>
+       
         [HttpDelete("leaves/{id}")]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]

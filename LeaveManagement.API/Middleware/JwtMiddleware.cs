@@ -50,7 +50,7 @@ namespace LeaveManagement.API.Middleware
                 var jwtToken = (JwtSecurityToken)validatedToken;
                 var userId = int.Parse(jwtToken.Claims.First(x => x.Type == "userId").Value);
 
-                // Get user from repository
+              
                 var userRepository = context.RequestServices.GetRequiredService<IUserRepository>();
                 var user = await userRepository.GetByIdAsync(userId);
 

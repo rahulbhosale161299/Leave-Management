@@ -24,14 +24,7 @@ namespace LeaveManagement.API.Controllers
             _logger = logger;
         }
 
-        /// <summary>
-        /// Gets all leave requests (Admin/Manager only)
-        /// </summary>
-        /// <param name="request">Pagination and filtering parameters</param>
-        /// <returns>Paginated list of all leaves</returns>
-        /// <response code="200">Returns the list of leaves</response>
-        /// <response code="401">If user is not authenticated</response>
-        /// <response code="403">If user doesn't have required role</response>
+       
         [HttpGet("leaves")]
         [ProducesResponseType(typeof(ApiResponse<IPagedResponse<ILeaveResponse>>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
@@ -42,15 +35,17 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse<IPagedResponse<ILeaveResponse>>.SuccessResult(result));
         }
 
-        /// <summary>
-        /// Gets a specific leave by ID (Admin/Manager only)
-        /// </summary>
-        /// <param name="id">Leave ID</param>
-        /// <returns>Leave details</returns>
-        /// <response code="200">Returns the leave</response>
-        /// <response code="401">If user is not authenticated</response>
-        /// <response code="403">If user doesn't have required role</response>
-        /// <response code="404">If leave not found</response>
+        [HttpGet("users")]
+        [ProducesResponseType(typeof(ApiResponse<IPagedResponse<IUserResponse>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+        public async Task<ActionResult<ApiResponse<IPagedResponse<IUserResponse>>>> users([FromQuery] PagedRequest request)
+        {
+            var result = await _leaveService.GetAllLeavesAsync(request);
+            return Ok(ApiResponse<IPagedResponse<ILeaveResponse>>.SuccessResult(result));
+        }
+
+
         [HttpGet("leaves/{id}")]
         [ProducesResponseType(typeof(ApiResponse<ILeaveResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
@@ -62,17 +57,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse<ILeaveResponse>.SuccessResult(result));
         }
 
-        /// <summary>
-        /// Approves a leave request (Admin/Manager only)
-        /// </summary>
-        /// <param name="id">Leave ID</param>
-        /// <param name="request">Approval remarks</param>
-        /// <returns>Updated leave</returns>
-        /// <response code="200">Returns the approved leave</response>
-        /// <response code="400">If leave cannot be approved</response>
-        /// <response code="401">If user is not authenticated</response>
-        /// <response code="403">If user doesn't have required role</response>
-        /// <response code="404">If leave not found</response>
+       
         [HttpPost("leaves/{id}/approve")]
         [ProducesResponseType(typeof(ApiResponse<ILeaveResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
@@ -86,17 +71,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse<ILeaveResponse>.SuccessResult(result, "Leave approved successfully"));
         }
 
-        /// <summary>
-        /// Rejects a leave request (Admin/Manager only)
-        /// </summary>
-        /// <param name="id">Leave ID</param>
-        /// <param name="request">Rejection remarks</param>
-        /// <returns>Updated leave</returns>
-        /// <response code="200">Returns the rejected leave</response>
-        /// <response code="400">If leave cannot be rejected</response>
-        /// <response code="401">If user is not authenticated</response>
-        /// <response code="403">If user doesn't have required role</response>
-        /// <response code="404">If leave not found</response>
+    
         [HttpPost("leaves/{id}/reject")]
         [ProducesResponseType(typeof(ApiResponse<ILeaveResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
@@ -110,13 +85,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse<ILeaveResponse>.SuccessResult(result, "Leave rejected successfully"));
         }
 
-        /// <summary>
-        /// Gets pending leave count (Admin/Manager only)
-        /// </summary>
-        /// <returns>Pending leave count</returns>
-        /// <response code="200">Returns the count</response>
-        /// <response code="401">If user is not authenticated</response>
-        /// <response code="403">If user doesn't have required role</response>
+    
         [HttpGet("dashboard/pending-count")]
         [ProducesResponseType(typeof(ApiResponse<int>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
@@ -127,13 +96,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse<int>.SuccessResult(count));
         }
 
-        /// <summary>
-        /// Gets approved leave count (Admin/Manager only)
-        /// </summary>
-        /// <returns>Approved leave count</returns>
-        /// <response code="200">Returns the count</response>
-        /// <response code="401">If user is not authenticated</response>
-        /// <response code="403">If user doesn't have required role</response>
+      
         [HttpGet("dashboard/approved-count")]
         [ProducesResponseType(typeof(ApiResponse<int>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]

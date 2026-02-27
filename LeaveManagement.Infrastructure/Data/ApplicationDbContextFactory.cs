@@ -15,7 +15,7 @@ namespace LeaveManagement.Infrastructure.Data
         {
             var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
 
-            // Build configuration
+            
             var configuration = new ConfigurationBuilder()
                 .SetBasePath(Path.Combine(Directory.GetCurrentDirectory(), "../LeaveManagement.API"))
                 .AddJsonFile("appsettings.json")

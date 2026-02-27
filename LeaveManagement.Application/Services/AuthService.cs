@@ -2,7 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 
-// Application Layer Usings
+
 using LeaveManagement.Application.DTOs.Requests.Auth;
 using LeaveManagement.Application.DTOs.Requests.Auth.Interface;
 using LeaveManagement.Application.DTOs.Responses;
@@ -11,26 +11,20 @@ using LeaveManagement.Application.Exceptions;
 using LeaveManagement.Application.Services.Interface;
 using LeaveManagement.Application.Validators.Interface;
 
-// Domain Layer Usings
+
 using LeaveManagement.Domain.Entities;
 using LeaveManagement.Domain.Enums;
 
-// Shared Layer Usings
+
 using LeaveManagement.Shared.Constants;
 using LeaveManagement.Shared.Helpers;
 
-// Infrastructure Layer Usings (Interfaces only)
-using LeaveManagement.Infrastructure.Data.Interfaces;  // For IUnitOfWork
-using LeaveManagement.Infrastructure.Security;         // For IJwtTokenGenerator, IPasswordHasher
-using LeaveManagement.Infrastructure.Caching;          // For ICacheService
-using LeaveManagement.Shared.Constants;
-using LeaveManagement.Shared.Helpers;
-using LeaveManagement.Shared.Constants;
-using LeaveManagement.Shared.Helpers;
-// Infrastructure Layer Usings (THIS IS THE KEY - ADD THESE)
-using LeaveManagement.Infrastructure.Data.Interfaces;  // For IUnitOfWork
-using LeaveManagement.Infrastructure.Caching;
-using LeaveManagement.Infrastructure.Security.Interfaces;          // For ICacheService - THIS WAS MISSING
+
+using LeaveManagement.Infrastructure.Data.Interfaces;  
+using LeaveManagement.Infrastructure.Security;         
+using LeaveManagement.Infrastructure.Caching;          
+
+using LeaveManagement.Infrastructure.Security.Interfaces;         
 
 namespace LeaveManagement.Application.Services
 {
@@ -65,10 +59,10 @@ namespace LeaveManagement.Application.Services
             _changePasswordValidator = changePasswordValidator;
         }
 
-        // Rest of your AuthService implementation remains the same...
+       
         public async Task<IAuthResponse> LoginAsync(ILoginRequest request)
         {
-            // Your existing code
+            
             var validationResult = await _loginValidator.ValidateAsync((LoginRequest)request);
             if (!validationResult.IsValid)
             {
@@ -77,7 +71,7 @@ namespace LeaveManagement.Application.Services
 
             _logger.LogInformation("Login attempt for email: {Email}", request.Email);
 
-            // Try to get user from cache first
+            
             var cacheKey = $"user_email_{request.Email}";
             var user = await _cache.GetAsync<User>(cacheKey);
 
@@ -86,7 +80,7 @@ namespace LeaveManagement.Application.Services
                 user = await _unitOfWork.Users.GetByEmailAsync(request.Email);
                 if (user != null)
                 {
-                    // Cache for 5 minutes
+                   
                     await _cache.SetAsync(cacheKey, user, TimeSpan.FromMinutes(5));
                 }
             }
@@ -103,19 +97,19 @@ namespace LeaveManagement.Application.Services
                 throw new UnauthorizedException(ErrorMessages.AccountDeactivated);
             }
 
-            // Update last login and refresh token
+            
             user.LastLoginAt = DateTime.UtcNow;
             user.RefreshToken = _jwtTokenGenerator.GenerateRefreshToken();
             user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
 
             await _unitOfWork.SaveChangesAsync();
 
-            // Generate token
+            
             var token = _jwtTokenGenerator.GenerateToken(user);
 
             _logger.LogInformation("User {Email} logged in successfully", request.Email);
 
-            // Clear and update cache
+            
             await _cache.RemoveAsync(cacheKey);
             await _cache.SetAsync($"user_{user.Id}", user, TimeSpan.FromMinutes(5));
 
@@ -130,7 +124,7 @@ namespace LeaveManagement.Application.Services
 
         public async Task<IAuthResponse> RegisterAsync(IRegisterRequest request)
         {
-            // Validate request
+          
             var validationResult = await _registerValidator.ValidateAsync((RegisterRequest)request);
             if (!validationResult.IsValid)
             {
@@ -139,14 +133,14 @@ namespace LeaveManagement.Application.Services
 
             _logger.LogInformation("Registering new user: {Email}", request.Email);
 
-            // Check if email exists
+           
             var existingUser = await _unitOfWork.Users.GetByEmailAsync(request.Email);
             if (existingUser != null)
             {
                 throw new ConflictException(ErrorMessages.EmailAlreadyExists);
             }
 
-            // Create user
+            
             var user = new User
             {
                 Email = request.Email,
@@ -166,12 +160,12 @@ namespace LeaveManagement.Application.Services
             _unitOfWork.Users.Add(user);
             await _unitOfWork.SaveChangesAsync();
 
-            // Generate token
+           
             var token = _jwtTokenGenerator.GenerateToken(user);
 
             _logger.LogInformation("User {Email} registered successfully", request.Email);
 
-            // Cache the new user
+           
             await _cache.SetAsync($"user_{user.Id}", user, TimeSpan.FromMinutes(5));
             await _cache.SetAsync($"user_email_{user.Email}", user, TimeSpan.FromMinutes(5));
 
@@ -200,14 +194,14 @@ namespace LeaveManagement.Application.Services
                 throw new UnauthorizedException(ErrorMessages.InvalidRefreshToken);
             }
 
-            // Generate new tokens
+           
             var newRefreshToken = _jwtTokenGenerator.GenerateRefreshToken();
             user.RefreshToken = newRefreshToken;
             user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
 
             await _unitOfWork.SaveChangesAsync();
 
-            // Update cache
+           
             await _cache.SetAsync($"user_{user.Id}", user, TimeSpan.FromMinutes(5));
             await _cache.SetAsync($"user_email_{user.Email}", user, TimeSpan.FromMinutes(5));
 
@@ -233,7 +227,7 @@ namespace LeaveManagement.Application.Services
 
             await _unitOfWork.SaveChangesAsync();
 
-            // Clear cache
+           
             await _cache.RemoveAsync($"user_{userId}");
             await _cache.RemoveAsync($"user_email_{user.Email}");
 
@@ -262,7 +256,7 @@ namespace LeaveManagement.Application.Services
             user.PasswordHash = _passwordHasher.HashPassword(request.NewPassword);
             await _unitOfWork.SaveChangesAsync();
 
-            // Update cache
+           
             await _cache.SetAsync($"user_{user.Id}", user, TimeSpan.FromMinutes(5));
             await _cache.SetAsync($"user_email_{user.Email}", user, TimeSpan.FromMinutes(5));
 
@@ -276,19 +270,19 @@ namespace LeaveManagement.Application.Services
             var user = await _unitOfWork.Users.GetByEmailAsync(request.Email);
             if (user == null)
             {
-                // Return true even if user not found for security
+           
                 return true;
             }
 
-            // Generate password reset token
+           
             var resetToken = _jwtTokenGenerator.GenerateRefreshToken();
 
-            // Store token in cache with expiry (10 minutes)
+           
             await _cache.SetAsync($"reset_token_{request.Email}", resetToken, TimeSpan.FromMinutes(10));
 
             _logger.LogInformation("Password reset requested for: {Email}", request.Email);
 
-            // TODO: Send email with reset token
+           
 
             return true;
         }
@@ -301,7 +295,7 @@ namespace LeaveManagement.Application.Services
                 throw new NotFoundException(ErrorMessages.UserNotFound);
             }
 
-            // Validate reset token from cache
+           
             var storedToken = await _cache.GetAsync<string>($"reset_token_{request.Email}");
             if (storedToken != request.Token)
             {
@@ -311,10 +305,10 @@ namespace LeaveManagement.Application.Services
             user.PasswordHash = _passwordHasher.HashPassword(request.NewPassword);
             await _unitOfWork.SaveChangesAsync();
 
-            // Remove used token
+           
             await _cache.RemoveAsync($"reset_token_{request.Email}");
 
-            // Update user cache
+           
             await _cache.SetAsync($"user_{user.Id}", user, TimeSpan.FromMinutes(5));
             await _cache.SetAsync($"user_email_{user.Email}", user, TimeSpan.FromMinutes(5));
 

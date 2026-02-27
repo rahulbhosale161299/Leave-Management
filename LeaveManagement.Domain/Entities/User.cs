@@ -25,7 +25,7 @@ namespace LeaveManagement.Domain.Entities
 
         public string FullName => $"{FirstName} {LastName}";
 
-        // Navigation properties
+        
         public virtual ICollection<LeaveRequest> LeaveRequests { get; set; } = new List<LeaveRequest>();
     }
 }

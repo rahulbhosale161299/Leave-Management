@@ -20,7 +20,7 @@ namespace LeaveManagement.Infrastructure.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // User configuration
+            
             modelBuilder.Entity<User>(entity =>
             {
                 entity.HasIndex(e => e.Email).IsUnique();
@@ -50,7 +50,7 @@ namespace LeaveManagement.Infrastructure.Data
                 entity.HasQueryFilter(e => !e.IsDeleted);
             });
 
-            // LeaveRequest configuration
+            
             modelBuilder.Entity<LeaveRequest>(entity =>
             {
                 entity.HasIndex(e => e.EmployeeId);

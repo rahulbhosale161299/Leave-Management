@@ -22,13 +22,7 @@ namespace LeaveManagement.API.Controllers
             _logger = logger;
         }
 
-        /// <summary>
-        /// Authenticates a user and returns a JWT token
-        /// </summary>
-        /// <param name="request">Login credentials</param>
-        /// <returns>JWT token and user information</returns>
-        /// <response code="200">Returns the JWT token</response>
-        /// <response code="401">If credentials are invalid</response>
+       
         /// <response code="422">If validation fails</response>
         [HttpPost("login")]
         [ProducesResponseType(typeof(ApiResponse<IAuthResponse>), StatusCodes.Status200OK)]
@@ -40,13 +34,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse<IAuthResponse>.SuccessResult(result, "Login successful"));
         }
 
-        /// <summary>
-        /// Registers a new user
-        /// </summary>
-        /// <param name="request">Registration details</param>
-        /// <returns>JWT token and user information</returns>
-        /// <response code="200">Returns the JWT token</response>
-        /// <response code="409">If email already exists</response>
+
         /// <response code="422">If validation fails</response>
         [HttpPost("register")]
         [ProducesResponseType(typeof(ApiResponse<IAuthResponse>), StatusCodes.Status200OK)]
@@ -58,13 +46,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse<IAuthResponse>.SuccessResult(result, "Registration successful"));
         }
 
-        /// <summary>
-        /// Refreshes an expired JWT token
-        /// </summary>
-        /// <param name="refreshToken">Refresh token</param>
-        /// <returns>New JWT token</returns>
-        /// <response code="200">Returns new JWT token</response>
-        /// <response code="401">If refresh token is invalid</response>
+        
         [HttpPost("refresh-token")]
         [ProducesResponseType(typeof(ApiResponse<IAuthResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
@@ -74,12 +56,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse<IAuthResponse>.SuccessResult(result, "Token refreshed successfully"));
         }
 
-        /// <summary>
-        /// Logs out the current user
-        /// </summary>
-        /// <returns>Success message</returns>
-        /// <response code="200">If logout successful</response>
-        /// <response code="401">If user is not authenticated</response>
+        
         [Authorize]
         [HttpPost("logout")]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
@@ -91,15 +68,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse.SuccessResult("Logged out successfully"));
         }
 
-        /// <summary>
-        /// Changes the password for the current user
-        /// </summary>
-        /// <param name="request">Password change details</param>
-        /// <returns>Success message</returns>
-        /// <response code="200">If password changed successfully</response>
-        /// <response code="400">If current password is incorrect</response>
-        /// <response code="401">If user is not authenticated</response>
-        /// <response code="422">If validation fails</response>
+       
         [Authorize]
         [HttpPost("change-password")]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
@@ -113,11 +82,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse.SuccessResult("Password changed successfully"));
         }
 
-        /// <summary>
-        /// Initiates password reset process
-        /// </summary>
-        /// <param name="request">Email address</param>
-        /// <returns>Success message</returns>
+        
         [HttpPost("forgot-password")]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse>> ForgotPassword([FromBody] ForgotPasswordRequest request)
@@ -126,14 +91,7 @@ namespace LeaveManagement.API.Controllers
             return Ok(ApiResponse.SuccessResult("If the email exists, a reset link will be sent"));
         }
 
-        /// <summary>
-        /// Resets password using token
-        /// </summary>
-        /// <param name="request">Reset password details</param>
-        /// <returns>Success message</returns>
-        /// <response code="200">If password reset successful</response>
-        /// <response code="404">If user not found</response>
-        /// <response code="422">If validation fails</response>
+        
         [HttpPost("reset-password")]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]

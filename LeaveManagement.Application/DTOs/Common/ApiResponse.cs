@@ -11,7 +11,7 @@ namespace LeaveManagement.Application.DTOs.Common
         public List<string>? Errors { get; set; }
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 
-        // ADD THIS - Static factory method for non-generic ApiResponse
+     
         public static ApiResponse SuccessResult(string? message = null)
         {
             return new ApiResponse
@@ -22,7 +22,7 @@ namespace LeaveManagement.Application.DTOs.Common
             };
         }
 
-        // ADD THIS - Static factory method for failure responses
+       
         public static ApiResponse FailureResult(string message, List<string>? errors = null)
         {
             return new ApiResponse
@@ -39,7 +39,7 @@ namespace LeaveManagement.Application.DTOs.Common
     {
         public T? Data { get; set; }
 
-        // This already exists - good!
+       
         public static ApiResponse<T> SuccessResult(T data, string? message = null)
         {
             return new ApiResponse<T>
