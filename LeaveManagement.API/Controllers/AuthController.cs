@@ -1,8 +1,12 @@
 ﻿using LeaveManagement.API.Extensions;
 using LeaveManagement.Application.DTOs.Common;
+using LeaveManagement.Application.DTOs.Common.Interface;
 using LeaveManagement.Application.DTOs.Requests.Auth;
 using LeaveManagement.Application.DTOs.Responses.Interface;
 using LeaveManagement.Application.Services.Interface;
+using LeaveManagement.Domain.Entities;
+using LeaveManagement.Infrastructure.Data.Interfaces;
+using LeaveManagement.Infrastructure.Data.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -15,11 +19,14 @@ namespace LeaveManagement.API.Controllers
     {
         private readonly IAuthService _authService;
         private readonly ILogger<AuthController> _logger;
+        private readonly IUserRepository _userRepository;
 
-        public AuthController(IAuthService authService, ILogger<AuthController> logger)
+        public AuthController(IAuthService authService, ILogger<AuthController> logger, IUserRepository userRepository)
         {
             _authService = authService;
             _logger = logger;
+            _userRepository = userRepository;
+
         }
 
        
@@ -100,6 +107,17 @@ namespace LeaveManagement.API.Controllers
         {
             await _authService.ResetPasswordAsync(request);
             return Ok(ApiResponse.SuccessResult("Password reset successfully"));
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("UsersDetails")]
+        [ProducesResponseType(typeof(ApiResponse<IPagedResponse<ILeaveResponse>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+        public async Task<IEnumerable<User>> GetAllUsersAsync()
+        {
+            return await _userRepository.GetActiveUsersAsync();
         }
     }
 }
