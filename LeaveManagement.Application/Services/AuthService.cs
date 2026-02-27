@@ -1,7 +1,3 @@
-using System;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
-
 // Application Layer Usings
 using LeaveManagement.Application.DTOs.Requests.Auth;
 using LeaveManagement.Application.DTOs.Requests.Auth.Interface;
@@ -10,27 +6,28 @@ using LeaveManagement.Application.DTOs.Responses.Interface;
 using LeaveManagement.Application.Exceptions;
 using LeaveManagement.Application.Services.Interface;
 using LeaveManagement.Application.Validators.Interface;
-
 // Domain Layer Usings
 using LeaveManagement.Domain.Entities;
 using LeaveManagement.Domain.Enums;
-
-// Shared Layer Usings
-using LeaveManagement.Shared.Constants;
-using LeaveManagement.Shared.Helpers;
-
+using LeaveManagement.Infrastructure.Caching;          // For ICacheService
+using LeaveManagement.Infrastructure.Caching;
 // Infrastructure Layer Usings (Interfaces only)
 using LeaveManagement.Infrastructure.Data.Interfaces;  // For IUnitOfWork
-using LeaveManagement.Infrastructure.Security;         // For IJwtTokenGenerator, IPasswordHasher
-using LeaveManagement.Infrastructure.Caching;          // For ICacheService
-using LeaveManagement.Shared.Constants;
-using LeaveManagement.Shared.Helpers;
-using LeaveManagement.Shared.Constants;
-using LeaveManagement.Shared.Helpers;
 // Infrastructure Layer Usings (THIS IS THE KEY - ADD THESE)
 using LeaveManagement.Infrastructure.Data.Interfaces;  // For IUnitOfWork
-using LeaveManagement.Infrastructure.Caching;
-using LeaveManagement.Infrastructure.Security.Interfaces;          // For ICacheService - THIS WAS MISSING
+using LeaveManagement.Infrastructure.Security;         // For IJwtTokenGenerator, IPasswordHasher
+using LeaveManagement.Infrastructure.Security.Interfaces;
+// Shared Layer Usings
+using LeaveManagement.Shared.Constants;
+using LeaveManagement.Shared.Constants;
+using LeaveManagement.Shared.Constants;
+using LeaveManagement.Shared.Helpers;
+using LeaveManagement.Shared.Helpers;
+using LeaveManagement.Shared.Helpers;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Threading.Tasks;
 
 namespace LeaveManagement.Application.Services
 {
@@ -155,7 +152,7 @@ namespace LeaveManagement.Application.Services
                 LastName = request.LastName,
                 PhoneNumber = request.PhoneNumber,
                 Gender = request.Gender,
-                DateOfBirth = request.DateOfBirth,
+                DateOfBirth = Convert.ToDateTime(request.DateOfBirth),
                 Role = UserRole.Employee,
                 IsActive = true,
                 CreatedAt = DateTime.UtcNow,
@@ -338,12 +335,14 @@ namespace LeaveManagement.Application.Services
                 LastName = user.LastName,
                 PhoneNumber = user.PhoneNumber,
                 Gender = user.Gender,
-                DateOfBirth = user.DateOfBirth,
+                DateOfBirth =Convert.ToDateTime(user.DateOfBirth),
                 Role = user.Role,
                 IsActive = user.IsActive,
                 CreatedAt = user.CreatedAt,
                 LastLoginAt = user.LastLoginAt
             };
         }
+
+      
     }
 }

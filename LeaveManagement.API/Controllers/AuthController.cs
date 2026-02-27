@@ -1,8 +1,11 @@
 ﻿using LeaveManagement.API.Extensions;
 using LeaveManagement.Application.DTOs.Common;
+using LeaveManagement.Application.DTOs.Common.Interface;
 using LeaveManagement.Application.DTOs.Requests.Auth;
 using LeaveManagement.Application.DTOs.Responses.Interface;
 using LeaveManagement.Application.Services.Interface;
+using LeaveManagement.Domain.Entities;
+using LeaveManagement.Infrastructure.Data.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -15,11 +18,13 @@ namespace LeaveManagement.API.Controllers
     {
         private readonly IAuthService _authService;
         private readonly ILogger<AuthController> _logger;
+        private readonly IUserRepository _UserRepository;
 
-        public AuthController(IAuthService authService, ILogger<AuthController> logger)
+        public AuthController(IAuthService authService, ILogger<AuthController> logger,IUserRepository userRepository)
         {
             _authService = authService;
             _logger = logger;
+            _UserRepository = userRepository;
         }
 
         /// <summary>
@@ -37,7 +42,7 @@ namespace LeaveManagement.API.Controllers
         public async Task<ActionResult<ApiResponse<IAuthResponse>>> Login([FromBody] LoginRequest request)
         {
             var result = await _authService.LoginAsync(request);
-            return Ok(ApiResponse<IAuthResponse>.SuccessResult(result, "Login successful"));
+            return Ok(ApiResponse<IAuthResponse>.SuccessResult(result, "Login successful"));    
         }
 
         /// <summary>
@@ -142,6 +147,15 @@ namespace LeaveManagement.API.Controllers
         {
             await _authService.ResetPasswordAsync(request);
             return Ok(ApiResponse.SuccessResult("Password reset successfully"));
+        }
+        [AllowAnonymous]
+        [HttpGet("UsersDetails")]
+        [ProducesResponseType(typeof(ApiResponse<IPagedResponse<ILeaveResponse>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status403Forbidden)]
+        public async Task<IEnumerable<User>> GetAllUsersAsync()
+        {
+            return await _UserRepository.GetActiveUsersAsync();
         }
     }
 }

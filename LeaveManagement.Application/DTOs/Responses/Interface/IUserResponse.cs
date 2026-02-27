@@ -1,9 +1,10 @@
-﻿using System;
+﻿using LeaveManagement.Domain.Enums;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using LeaveManagement.Domain.Enums;
 
 namespace LeaveManagement.Application.DTOs.Responses.Interface
 {
@@ -16,6 +17,7 @@ namespace LeaveManagement.Application.DTOs.Responses.Interface
         string FullName { get; }
         string? PhoneNumber { get; set; }
         Gender? Gender { get; set; }
+        [DataType(DataType.Date)]
         DateTime? DateOfBirth { get; set; }
         UserRole Role { get; set; }
         bool IsActive { get; set; }

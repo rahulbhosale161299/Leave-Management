@@ -4,9 +4,12 @@ using LeaveManagement.Application.DTOs.Common.Interface;
 using LeaveManagement.Application.DTOs.Requests.Leave;
 using LeaveManagement.Application.DTOs.Responses.Interface;
 using LeaveManagement.Application.Services.Interface;
+using LeaveManagement.Domain.Entities;
+using LeaveManagement.Infrastructure.Data.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace LeaveManagement.API.Controllers
 {
@@ -17,11 +20,14 @@ namespace LeaveManagement.API.Controllers
     {
         private readonly ILeaveService _leaveService;
         private readonly ILogger<AdminController> _logger;
-
-        public AdminController(ILeaveService leaveService, ILogger<AdminController> logger)
+        private readonly IAuthService _authService;
+        private readonly IUserRepository _userRepository;
+        public AdminController(ILeaveService leaveService, ILogger<AdminController> logger, IAuthService authService,IUserRepository userRepository)
         {
             _leaveService = leaveService;
             _logger = logger;
+            _authService = authService;
+            _userRepository = userRepository;
         }
 
         /// <summary>
@@ -143,5 +149,6 @@ namespace LeaveManagement.API.Controllers
             var count = await _leaveService.GetApprovedLeaveCountAsync();
             return Ok(ApiResponse<int>.SuccessResult(count));
         }
+      
     }
 }

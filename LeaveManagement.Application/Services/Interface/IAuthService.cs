@@ -1,10 +1,11 @@
-﻿using System;
+﻿using LeaveManagement.Application.DTOs.Requests.Auth.Interface;
+using LeaveManagement.Application.DTOs.Responses.Interface;
+using LeaveManagement.Domain.Entities;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using LeaveManagement.Application.DTOs.Requests.Auth.Interface;
-using LeaveManagement.Application.DTOs.Responses.Interface;
 
 namespace LeaveManagement.Application.Services.Interface
 {

@@ -154,11 +154,19 @@ namespace LeaveManagement.API.Extensions
 
                 c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
-                    Description = "JWT Authorization header using the Bearer scheme. Enter 'Bearer' [space] and then your token",
+                    //Description = "JWT Authorization header using the Bearer scheme. Enter 'Bearer' [space] and then your token",
+                    //Name = "Authorization",
+                    //In = ParameterLocation.Header,
+                    //Type = SecuritySchemeType.ApiKey,
+                    //Scheme = "Bearer"
+                    
                     Name = "Authorization",
+                    
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat="JWT",
                     In = ParameterLocation.Header,
-                    Type = SecuritySchemeType.ApiKey,
-                    Scheme = "Bearer"
+                    Description = "JWT Authorization header using the Bearer scheme. Enter 'Bearer' [space] and then your token",
                 });
 
                 c.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -201,7 +209,7 @@ namespace LeaveManagement.API.Extensions
 
                 options.AddPolicy("AllowSpecificOrigins", builder =>
                 {
-                    builder.WithOrigins("http://localhost:3000", "https://myapp.com")
+                    builder.WithOrigins("http://localhost:4200", "https://myapp.com")
                            .AllowAnyMethod()
                            .AllowAnyHeader()
                            .AllowCredentials();

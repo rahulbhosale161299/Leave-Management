@@ -1,10 +1,11 @@
-﻿using System;
+﻿using LeaveManagement.Application.DTOs.Requests.Auth.Interface;
+using LeaveManagement.Domain.Enums;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using LeaveManagement.Application.DTOs.Requests.Auth.Interface;
-using LeaveManagement.Domain.Enums;
 
 namespace LeaveManagement.Application.DTOs.Requests.Auth
 {
@@ -16,6 +17,7 @@ namespace LeaveManagement.Application.DTOs.Requests.Auth
         public string LastName { get; set; } = string.Empty;
         public string? PhoneNumber { get; set; }
         public Gender? Gender { get; set; }
+        [DataType(DataType.Date)]
         public DateTime? DateOfBirth { get; set; }
     }
 
